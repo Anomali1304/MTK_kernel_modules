@@ -8109,8 +8109,12 @@ void wlanInitFeatureOption(IN struct ADAPTER *prAdapter)
 			prAdapter, "LowLatencyModeScan", FEATURE_ENABLED);
 	prWifiVar->ucLowLatencyModeReOrder = (uint32_t) wlanCfgGetUint32(
 			prAdapter, "LowLatencyModeReOrder", FEATURE_ENABLED);
+	/* Force LowLatencyModePower enabled so that writing LLM 0x810 to
+	 * /dev/wmtWifi also switches the radio from PSP (power-save) to CAM
+	 * (continuous active mode), eliminating beacon-interval latency spikes.
+	 * Stock ROM enables this; AOSP default is FEATURE_DISABLED. */
 	prWifiVar->ucLowLatencyModePower = (uint32_t) wlanCfgGetUint32(
-			prAdapter, "LowLatencyModePower", FEATURE_DISABLED);
+			prAdapter, "LowLatencyModePower", FEATURE_ENABLED);
 	prWifiVar->ucLowLatencyPacketPriority = (uint32_t) wlanCfgGetUint32(
 			prAdapter, "LowLatencyPacketPriority", BITS(0, 1));
 	prWifiVar->ucLowLatencyCmdData = (uint8_t) wlanCfgGetUint32(

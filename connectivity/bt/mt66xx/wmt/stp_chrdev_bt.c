@@ -740,16 +740,25 @@ long BT_compat_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 static void pm_qos_set_feature(void)
 {
 	#define DTS_QOS_KEY "pm_qos_support"
- 	int rc = 0;
+	int rc = 0;
 	struct device_node *node = NULL;
 
+	/*
+	 * Force pm_qos_support = 1 because the DTS only has "mediatek,btif",
+	 * not "mediatek,bt", so of_find_compatible_node() always returns NULL.
+	 * Without this, CPU deep-sleep during BT audio frames causes encoding
+	 * jitter and high A2DP latency (~300ms). This matches Stock ROM behavior.
+	 */
 	node = of_find_compatible_node(NULL, NULL, "mediatek,bt");
 	if (node) {
 		rc = of_property_read_u32(node, DTS_QOS_KEY, &pm_qos_support);
 		if (!rc)
 			BT_LOG_PRT_ERR("get property[%s] fail!\n", DTS_QOS_KEY);
-	} else 
-		BT_LOG_PRT_ERR("get dts[mediatek,bt] fail!\n");
+	} else {
+		pm_qos_support = 1;
+		BT_LOG_PRT_INFO("dts[mediatek,bt] not found, forcing %s = %d\n",
+			DTS_QOS_KEY, pm_qos_support);
+	}
 
 	BT_LOG_PRT_INFO("property[%s] = %d\n", DTS_QOS_KEY, pm_qos_support);
 }
