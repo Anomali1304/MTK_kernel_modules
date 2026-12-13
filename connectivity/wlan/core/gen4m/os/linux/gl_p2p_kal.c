@@ -2616,5 +2616,6 @@ void kalP2pIndicateChnlSwitch(IN struct ADAPTER *prAdapter,
 	/* Ch notify */
 	cfg80211_ch_switch_notify(
 		prNetdevice,
-		&prP2PInfo->chandefCsa);
+		&prP2PInfo->chandefCsa,
+		0);
 }

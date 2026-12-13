@@ -4,6 +4,9 @@
  */
 
 #include <linux/perf_event.h>
+#ifdef CONFIG_ARM64
+#include <linux/perf/arm_pmuv3.h>
+#endif
 #include <asm/cpu.h>
 #include <asm/cputype.h>
 #include "met_kernel_symbol.h"

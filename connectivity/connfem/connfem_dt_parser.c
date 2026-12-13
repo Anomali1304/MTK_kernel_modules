@@ -4,9 +4,11 @@
  */
 
 #include <linux/kernel.h>
+#include <linux/of.h>
 #include <linux/of_platform.h>
 #include <linux/of_device.h>
 #include <linux/of_gpio.h>
+#include <linux/platform_device.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/iio/consumer.h>
 #include <linux/slab.h>
@@ -422,7 +424,7 @@ static int cfm_dt_epaelna_hwid_gpio_parse(struct device_node *np,
 	unsigned int consumed_bits = 0;
 	unsigned int gpio_value = 0;
 
-	cnt = of_gpio_named_count(np, CFM_DT_PROP_GPIO);
+	cnt = of_count_phandle_with_args(np, CFM_DT_PROP_GPIO, "#gpio-cells");
 	if (cnt <= 0 && cnt != -ENOENT) {
 		pr_info("[WARN] Invalid '%s' property", CFM_DT_PROP_GPIO);
 		return -EINVAL;

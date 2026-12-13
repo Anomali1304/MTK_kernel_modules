@@ -16,6 +16,7 @@
 #include <linux/slab.h>
 #include <linux/time.h>
 #include <linux/timer.h>
+#include <linux/vmalloc.h>
 #if defined(CONNINFRA_PLAT_ALPS) && CONNINFRA_PLAT_ALPS
 #include <aee.h>
 #endif
@@ -484,7 +485,7 @@ do { \
 	FORMAT_STRING(buf, len, max_len, sec_len, "</main>\n");
 
 format_finish:
-	pr_info("== Issue info ==\n", buf);
+	pr_info("== Issue info ==\n");
 	pr_info("%s\n", buf);
 	pr_info("===== END =====\n");
 	ret = conndump_netlink_send_to_native(ctx->conn_type, "INFO", buf, len);

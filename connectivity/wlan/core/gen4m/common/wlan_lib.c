@@ -1418,7 +1418,7 @@ uint32_t wlanAdapterStart(IN struct ADAPTER *prAdapter,
 				nicTxRelease(prAdapter, FALSE);
 				/* System Service Uninitialization */
 				nicUninitSystemService(prAdapter);
-			/* fallthrough */
+				fallthrough;
 			case INIT_ADAPTER_FAIL:
 			/* fallthrough */
 			case DRIVER_OWN_FAIL:
@@ -9083,6 +9083,7 @@ textresume:
 					x++;
 					continue;
 				}
+				fallthrough;
 			case '\n':
 				/* \ <lf> -> line continuation */
 				x++;

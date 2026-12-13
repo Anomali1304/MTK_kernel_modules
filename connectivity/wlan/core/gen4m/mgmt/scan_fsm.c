@@ -765,8 +765,8 @@ void scnFsmHandleScanMsgV2(IN struct ADAPTER *prAdapter,
 	prScanParam->eMsgId = prScanReqMsg->rMsgHdr.eMsgId;
 	prScanParam->fgIsScanV2 = TRUE;
 
-	kalMemCopy(&prScanParam->aucBSSID[0][0],
-		&prScanReqMsg->aucExtBssid[0][0],
+	kalMemCopy(prScanParam->aucBSSID,
+		prScanReqMsg->aucExtBssid,
 		CFG_SCAN_OOB_MAX_NUM * MAC_ADDR_LEN);
 }
 

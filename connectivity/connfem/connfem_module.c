@@ -6,8 +6,10 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/errno.h>
+#include <linux/of.h>
 #include <linux/of_platform.h>
 #include <linux/of_device.h>
+#include <linux/platform_device.h>
 #include <linux/cdev.h>
 #include <linux/uaccess.h>
 #include <linux/fs.h>
@@ -38,7 +40,7 @@ struct connfem_cdev_context {
  *		    F U N C T I O N   D E C L A R A T I O N S
  ******************************************************************************/
 static int connfem_plat_probe(struct platform_device *pdev);
-static int connfem_plat_remove(struct platform_device *pdev);
+static void connfem_plat_remove(struct platform_device *pdev);
 
 static long connfem_dev_unlocked_ioctl(struct file *filp, unsigned int cmd,
 				       unsigned long arg);
@@ -448,7 +450,7 @@ probe_end:
 	return err;
 }
 
-static int connfem_plat_remove(struct platform_device *pdev)
+static void connfem_plat_remove(struct platform_device *pdev)
 {
 	struct connfem_context *cfm = NULL;
 
@@ -456,15 +458,13 @@ static int connfem_plat_remove(struct platform_device *pdev)
 	if (!cfm) {
 		pr_info("Remove, missing platform device data for '%s'",
 			pdev->name);
-		return -EOPNOTSUPP;
+		return;
 	}
 
 	if (connfem_ctx == cfm)
 		connfem_ctx = NULL;
 
 	cfm_context_free(cfm);
-
-	return 0;
 }
 
 static int __init connfem_mod_init(void)
@@ -497,7 +497,7 @@ static int __init connfem_mod_init(void)
 	pr_info("ConnFem DevID major %d", connfem_major);
 
 	/* Char Device: Create class */
-	connfem_cdev_ctx.class = class_create(THIS_MODULE, CONNFEM_DRIVER_NAME);
+	connfem_cdev_ctx.class = class_create(CONNFEM_DRIVER_NAME);
 	if (IS_ERR(connfem_cdev_ctx.class)) {
 		pr_info("[WARN] ConnFem create class failed");
 		ret = -30;

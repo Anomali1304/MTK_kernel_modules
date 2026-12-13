@@ -261,7 +261,9 @@ wlanoidQueryNetworkTypesSupported(IN struct ADAPTER
 	prSupported = (struct PARAM_NETWORK_TYPE_LIST *)
 		      pvQueryBuffer;
 	prSupported->NumberOfItems = u4NumItem;
-	kalMemCopy(prSupported->eNetworkType, eSupportedNetworks,
+	kalMemCopy((uint8_t *)pvQueryBuffer +
+		   OFFSET_OF(struct PARAM_NETWORK_TYPE_LIST, eNetworkType),
+		   eSupportedNetworks,
 		   u4NumItem * sizeof(enum ENUM_PARAM_NETWORK_TYPE));
 
 	DBGLOG(REQ, TRACE, "NDIS supported network type list: %u\n",
@@ -8567,10 +8569,10 @@ wlanoidSetAcpiDevicePowerState(IN struct ADAPTER *
 		break;
 	case ParamDeviceStateD1:
 		DBGLOG(REQ, INFO, "Set Power State: D1\n");
-	/* no break here */
+		fallthrough;
 	case ParamDeviceStateD2:
 		DBGLOG(REQ, INFO, "Set Power State: D2\n");
-	/* no break here */
+		fallthrough;
 	case ParamDeviceStateD3:
 		DBGLOG(REQ, INFO, "Set Power State: D3\n");
 		fgRetValue = nicpmSetAcpiPowerD3(prAdapter);
@@ -9637,9 +9639,10 @@ wlanoidSetNetworkAddress(IN struct ADAPTER *prAdapter,
 				"]BSS[%d] ver[%d]\n",
 				__func__,
 				u4IPv4AddrIdx,
-				IPV4TOSTR(prNetworkAddress->aucAddress),
-				IPV4TOSTR(prNetworkAddress->
-				aucAddress+sizeof(uint32_t)),
+				IPV4TOSTR(prCmdNetworkAddressList->
+				arNetAddress[u4IPv4AddrIdx].aucIpAddr),
+				IPV4TOSTR(prCmdNetworkAddressList->
+				arNetAddress[u4IPv4AddrIdx].aucIpMask),
 				prCmdNetworkAddressList->ucBssIndex,
 				prCmdNetworkAddressList->ucVersion);
 

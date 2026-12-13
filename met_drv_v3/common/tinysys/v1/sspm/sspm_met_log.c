@@ -368,13 +368,7 @@ static void _log_stop_cb(const void *p)
 
 static int _down_freezable_interruptible(struct completion *comp)
 {
-	int ret = 0;
-
-	freezer_do_not_count();
-	ret = wait_for_completion_interruptible(comp);
-	freezer_count();
-
-	return ret;
+	return wait_for_completion_interruptible(comp);
 }
 
 

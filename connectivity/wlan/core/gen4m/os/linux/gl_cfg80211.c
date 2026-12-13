@@ -4079,19 +4079,20 @@ mtk_cfg80211_change_station(struct wiphy *wiphy,
 			FALSE, FALSE, &u4BufLen);
 	}
 
-	if (params->supported_rates == NULL)
+	if (params->link_sta_params.supported_rates == NULL)
 		return 0;
 
 	/* init */
 	kalMemZero(&rCmdUpdate, sizeof(rCmdUpdate));
 	kalMemCopy(rCmdUpdate.aucPeerMac, mac, 6);
 
-	if (params->supported_rates != NULL) {
+	if (params->link_sta_params.supported_rates != NULL) {
 
-		u4Temp = params->supported_rates_len;
+		u4Temp = params->link_sta_params.supported_rates_len;
 		if (u4Temp > CMD_PEER_UPDATE_SUP_RATE_MAX)
 			u4Temp = CMD_PEER_UPDATE_SUP_RATE_MAX;
-		kalMemCopy(rCmdUpdate.aucSupRate, params->supported_rates,
+		kalMemCopy(rCmdUpdate.aucSupRate,
+			   params->link_sta_params.supported_rates,
 			   u4Temp);
 		rCmdUpdate.u2SupRateLen = u4Temp;
 	}
@@ -4114,30 +4115,31 @@ mtk_cfg80211_change_station(struct wiphy *wiphy,
 		rCmdUpdate.u2ExtCapLen = u4Temp;
 	}
 
-	if (params->ht_capa != NULL) {
+	if (params->link_sta_params.ht_capa != NULL) {
 
-		rCmdUpdate.rHtCap.u2CapInfo = params->ht_capa->cap_info;
+		rCmdUpdate.rHtCap.u2CapInfo =
+			params->link_sta_params.ht_capa->cap_info;
 		rCmdUpdate.rHtCap.ucAmpduParamsInfo =
-			params->ht_capa->ampdu_params_info;
+			params->link_sta_params.ht_capa->ampdu_params_info;
 		rCmdUpdate.rHtCap.u2ExtHtCapInfo =
-			params->ht_capa->extended_ht_cap_info;
+			params->link_sta_params.ht_capa->extended_ht_cap_info;
 		rCmdUpdate.rHtCap.u4TxBfCapInfo =
-			params->ht_capa->tx_BF_cap_info;
+			params->link_sta_params.ht_capa->tx_BF_cap_info;
 		rCmdUpdate.rHtCap.ucAntennaSelInfo =
-			params->ht_capa->antenna_selection_info;
+			params->link_sta_params.ht_capa->antenna_selection_info;
 		kalMemCopy(rCmdUpdate.rHtCap.rMCS.arRxMask,
-			   params->ht_capa->mcs.rx_mask,
+			   params->link_sta_params.ht_capa->mcs.rx_mask,
 			   sizeof(rCmdUpdate.rHtCap.rMCS.arRxMask));
 
 		rCmdUpdate.rHtCap.rMCS.u2RxHighest =
-			params->ht_capa->mcs.rx_highest;
+			params->link_sta_params.ht_capa->mcs.rx_highest;
 		rCmdUpdate.rHtCap.rMCS.ucTxParams =
-			params->ht_capa->mcs.tx_params;
+			params->link_sta_params.ht_capa->mcs.tx_params;
 		rCmdUpdate.fgIsSupHt = TRUE;
 	}
 	/* vht */
 
-	if (params->vht_capa != NULL) {
+	if (params->link_sta_params.vht_capa != NULL) {
 		/* rCmdUpdate.rVHtCap */
 		/* rCmdUpdate.rVHtCap */
 	}
@@ -4210,19 +4212,20 @@ mtk_cfg80211_change_station(struct wiphy *wiphy,
 			FALSE, FALSE, &u4BufLen);
 	}
 
-	if (params->supported_rates == NULL)
+	if (params->link_sta_params.supported_rates == NULL)
 		return 0;
 
 	/* init */
 	kalMemZero(&rCmdUpdate, sizeof(rCmdUpdate));
 	kalMemCopy(rCmdUpdate.aucPeerMac, mac, 6);
 
-	if (params->supported_rates != NULL) {
+	if (params->link_sta_params.supported_rates != NULL) {
 
-		u4Temp = params->supported_rates_len;
+		u4Temp = params->link_sta_params.supported_rates_len;
 		if (u4Temp > CMD_PEER_UPDATE_SUP_RATE_MAX)
 			u4Temp = CMD_PEER_UPDATE_SUP_RATE_MAX;
-		kalMemCopy(rCmdUpdate.aucSupRate, params->supported_rates,
+		kalMemCopy(rCmdUpdate.aucSupRate,
+			   params->link_sta_params.supported_rates,
 			   u4Temp);
 		rCmdUpdate.u2SupRateLen = u4Temp;
 	}
@@ -4245,30 +4248,31 @@ mtk_cfg80211_change_station(struct wiphy *wiphy,
 		rCmdUpdate.u2ExtCapLen = u4Temp;
 	}
 
-	if (params->ht_capa != NULL) {
+	if (params->link_sta_params.ht_capa != NULL) {
 
-		rCmdUpdate.rHtCap.u2CapInfo = params->ht_capa->cap_info;
+		rCmdUpdate.rHtCap.u2CapInfo =
+			params->link_sta_params.ht_capa->cap_info;
 		rCmdUpdate.rHtCap.ucAmpduParamsInfo =
-			params->ht_capa->ampdu_params_info;
+			params->link_sta_params.ht_capa->ampdu_params_info;
 		rCmdUpdate.rHtCap.u2ExtHtCapInfo =
-			params->ht_capa->extended_ht_cap_info;
+			params->link_sta_params.ht_capa->extended_ht_cap_info;
 		rCmdUpdate.rHtCap.u4TxBfCapInfo =
-			params->ht_capa->tx_BF_cap_info;
+			params->link_sta_params.ht_capa->tx_BF_cap_info;
 		rCmdUpdate.rHtCap.ucAntennaSelInfo =
-			params->ht_capa->antenna_selection_info;
+			params->link_sta_params.ht_capa->antenna_selection_info;
 		kalMemCopy(rCmdUpdate.rHtCap.rMCS.arRxMask,
-			   params->ht_capa->mcs.rx_mask,
+			   params->link_sta_params.ht_capa->mcs.rx_mask,
 			   sizeof(rCmdUpdate.rHtCap.rMCS.arRxMask));
 
 		rCmdUpdate.rHtCap.rMCS.u2RxHighest =
-			params->ht_capa->mcs.rx_highest;
+			params->link_sta_params.ht_capa->mcs.rx_highest;
 		rCmdUpdate.rHtCap.rMCS.ucTxParams =
-			params->ht_capa->mcs.tx_params;
+			params->link_sta_params.ht_capa->mcs.tx_params;
 		rCmdUpdate.fgIsSupHt = TRUE;
 	}
 	/* vht */
 
-	if (params->vht_capa != NULL) {
+	if (params->link_sta_params.vht_capa != NULL) {
 		/* rCmdUpdate.rVHtCap */
 		/* rCmdUpdate.rVHtCap */
 	}
@@ -6448,7 +6452,7 @@ int mtk_uninit_ap_role(struct GLUE_INFO *prGlueInfo,
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef,
-				  unsigned int cac_time_ms)
+				  unsigned int cac_time_ms, int link_id)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 
@@ -6709,7 +6713,7 @@ int mtk_cfg_change_iface(struct wiphy *wiphy,
 }
 
 int mtk_cfg_add_key(struct wiphy *wiphy,
-		    struct net_device *ndev, u8 key_index,
+		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr,
 		    struct key_params *params)
 {
@@ -6733,7 +6737,7 @@ int mtk_cfg_add_key(struct wiphy *wiphy,
 }
 
 int mtk_cfg_get_key(struct wiphy *wiphy,
-		    struct net_device *ndev, u8 key_index,
+		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr, void *cookie,
 		    void (*callback)(void *cookie, struct key_params *))
 {
@@ -6756,7 +6760,7 @@ int mtk_cfg_get_key(struct wiphy *wiphy,
 }
 
 int mtk_cfg_del_key(struct wiphy *wiphy,
-		    struct net_device *ndev, u8 key_index,
+		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
@@ -6778,7 +6782,7 @@ int mtk_cfg_del_key(struct wiphy *wiphy,
 }
 
 int mtk_cfg_set_default_key(struct wiphy *wiphy,
-			    struct net_device *ndev,
+			    struct net_device *ndev, int link_id,
 			    u8 key_index, bool unicast, bool multicast)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
@@ -6800,7 +6804,7 @@ int mtk_cfg_set_default_key(struct wiphy *wiphy,
 }
 
 int mtk_cfg_set_default_mgmt_key(struct wiphy *wiphy,
-		struct net_device *ndev, u8 key_index)
+		struct net_device *ndev, int link_id, u8 key_index)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 
@@ -6929,8 +6933,8 @@ int mtk_cfg_tdls_oper(struct wiphy *wiphy,
 #if KERNEL_VERSION(3, 18, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
 		      struct net_device *dev,
-		      const u8 *peer, u8 action_code, u8 dialog_token,
-		      u16 status_code, u32 peer_capability,
+		      const u8 *peer, int link_id, u8 action_code,
+		      u8 dialog_token, u16 status_code, u32 peer_capability,
 		      bool initiator, const u8 *buf, size_t len)
 #elif KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
@@ -7680,7 +7684,7 @@ int mtk_cfg_start_ap(struct wiphy *wiphy,
 
 int mtk_cfg_change_beacon(struct wiphy *wiphy,
 			  struct net_device *dev,
-			  struct cfg80211_beacon_data *info)
+			  struct cfg80211_ap_update *info)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 
@@ -7696,11 +7700,11 @@ int mtk_cfg_change_beacon(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
-	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, info);
+	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, &info->beacon);
 }
 
 int mtk_cfg_stop_ap(struct wiphy *wiphy,
-		    struct net_device *dev)
+		    struct net_device *dev, unsigned int link_id)
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 
@@ -7737,6 +7741,7 @@ int mtk_cfg_set_wiphy_params(struct wiphy *wiphy,
 
 int mtk_cfg_set_bitrate_mask(struct wiphy *wiphy,
 			     struct net_device *dev,
+			     unsigned int link_id,
 			     const u8 *peer,
 			     const struct cfg80211_bitrate_mask *mask)
 {

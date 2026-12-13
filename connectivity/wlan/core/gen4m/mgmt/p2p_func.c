@@ -301,7 +301,7 @@ void p2pFuncRequestScan(IN struct ADAPTER *prAdapter,
 				prScanReqV2->ucChannelListNum =
 					prScanReqInfo->ucNumChannelList;
 			}
-			/* fallthrough */
+			fallthrough;
 		case SCAN_CHANNEL_FULL:
 			/* fallthrough */
 		case SCAN_CHANNEL_2G4:
@@ -1713,7 +1713,7 @@ p2pFuncSwitchOPMode(IN struct ADAPTER *prAdapter,
 			case OP_MODE_INFRASTRUCTURE:
 				DBGLOG(P2P, TRACE,
 					"p2pFuncSwitchOPMode: Switch to Client.\n");
-				/* fall through */
+				fallthrough;
 			case OP_MODE_ACCESS_POINT:
 				/* Change interface address. */
 				if (eOpMode == OP_MODE_ACCESS_POINT) {
@@ -4032,8 +4032,10 @@ void p2pFuncValidateRxActionFrame(IN struct ADAPTER *prAdapter,
 				sizeof(struct WLAN_PUBLIC_VENDOR_ACTION_FRAME))
 			break;
 
-		WLAN_GET_FIELD_BE24(prActFrame->ucActionDetails, &u4Oui);
-		ucOuiType = prActFrame->ucActionDetails[3];
+		prActPubVenFrame =
+			(struct WLAN_PUBLIC_VENDOR_ACTION_FRAME *)prActFrame;
+		WLAN_GET_FIELD_BE24(prActPubVenFrame->ucOUI, &u4Oui);
+		ucOuiType = prActPubVenFrame->ucSubType;
 		DBGLOG(P2P, TRACE, "Action: oui: 0x%x, type: 0x%x\n",
 			u4Oui, ucOuiType);
 
@@ -4041,9 +4043,6 @@ void p2pFuncValidateRxActionFrame(IN struct ADAPTER *prAdapter,
 			break;
 
 		if (ucOuiType == P2P_OUI_TYPE) {
-			prActPubVenFrame =
-				(struct WLAN_PUBLIC_VENDOR_ACTION_FRAME *)
-				prActFrame;
 			p2pProcessActionResponse(prAdapter,
 				prActPubVenFrame->ucPubSubType);
 			if (prActPubVenFrame->ucPubSubType == P2P_GO_NEG_REQ)
@@ -4061,7 +4060,7 @@ void p2pFuncValidateRxActionFrame(IN struct ADAPTER *prAdapter,
 				return;
 			}
 		}
-		/* Fall through */
+		fallthrough;
 	default:
 		break;
 	}

@@ -518,7 +518,7 @@ ssize_t BT_write_iter(struct kiocb *iocb, struct iov_iter *from)
 			goto OUT;
 		}
 
-		BT_LOG_PRT_DBG_RAW(o_buf, count, "%s: len[%d], TX: ", __func__, count);
+		BT_LOG_PRT_DBG_RAW(o_buf, count, "%s: len[%zu], TX: ", __func__, count);
 		retval = __bt_write(o_buf, count);
 	}
 
@@ -554,7 +554,7 @@ ssize_t BT_write(struct file *filp, const char __user *buf, size_t count, loff_t
 			goto OUT;
 		}
 
-		BT_LOG_PRT_DBG_RAW(o_buf, count, "%s: len[%d], TX: ", __func__, count);
+		BT_LOG_PRT_DBG_RAW(o_buf, count, "%s: len[%zu], TX: ", __func__, count);
 		retval = __bt_write(o_buf, count);
 	}
 
@@ -942,7 +942,7 @@ static int BT_init(void)
 		goto error;
 
 #if CREATE_NODE_DYNAMIC /* mknod replace */
-	stpbt_class = class_create(THIS_MODULE, "stpbt");
+	stpbt_class = class_create("stpbt");
 	if (IS_ERR(stpbt_class))
 		goto error;
 	stpbt_dev = device_create(stpbt_class, NULL, dev, NULL, "stpbt");

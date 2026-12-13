@@ -84,14 +84,12 @@ static inline size_t kbasep_serialize_string(
 	KBASE_DEBUG_ASSERT(max_write_size >= sizeof(string_len) + sizeof(char));
 	max_write_size -= sizeof(string_len);
 
-	string_len = strlcpy(
+	ssize_t ret = strscpy(
 			&buffer[pos + sizeof(string_len)],
 			string,
 			max_write_size);
-	string_len += sizeof(char);
-
-	/* Make sure that the source string fit into the buffer. */
-	KBASE_DEBUG_ASSERT(string_len <= max_write_size);
+	KBASE_DEBUG_ASSERT(ret >= 0);
+	string_len = (ret >= 0 ? (u32)ret + sizeof(char) : (u32)max_write_size);
 
 	/* Update string length. */
 	memcpy(&buffer[pos], &string_len, sizeof(string_len));

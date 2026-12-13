@@ -10,6 +10,7 @@
  */
 
 #include "linux/mman.h"
+#include <linux/maple_tree.h>
 #include <mali_kbase.h>
 
 /* mali_kbase_mmap.c
@@ -152,78 +153,30 @@ static unsigned long kbase_unmapped_area_topdown(struct vm_unmapped_area_info
 
 	if (info->low_limit > high_limit)
 		return -ENOMEM;
-	low_limit = info->low_limit + length;
+	low_limit = info->low_limit;
+	high_limit = info->high_limit;
 
-	/* Check highest gap, which does not precede any rbtree node */
-	gap_start = mm->highest_vm_end;
-	if (gap_start <= high_limit) {
-		if (align_and_check(&gap_end, gap_start, info,
-				is_shader_code, is_same_4gb_page))
-			return gap_end;
-	}
+	while (high_limit > low_limit && high_limit - low_limit >= length) {
+		MA_STATE(mas, &mm->mm_mt, 0, 0);
+		MA_STATE(prev_mas, &mm->mm_mt, 0, 0);
 
-	/* Check if rbtree root looks promising */
-	if (RB_EMPTY_ROOT(&mm->mm_rb))
-		return -ENOMEM;
-	vma = rb_entry(mm->mm_rb.rb_node, struct vm_area_struct, vm_rb);
-	if (vma->rb_subtree_gap < length)
-		return -ENOMEM;
-
-	while (true) {
-		/* Visit right subtree if it looks promising */
-		gap_start = vma->vm_prev ? vma->vm_prev->vm_end : 0;
-		if (gap_start <= high_limit && vma->vm_rb.rb_right) {
-			struct vm_area_struct *right =
-				rb_entry(vma->vm_rb.rb_right,
-					 struct vm_area_struct, vm_rb);
-			if (right->rb_subtree_gap >= length) {
-				vma = right;
-				continue;
-			}
-		}
-
-check_current:
-		/* Check if current node has a suitable gap */
-		gap_end = vma->vm_start;
-		if (gap_end < low_limit)
+		if (mas_empty_area_rev(&mas, low_limit, high_limit - 1, length))
 			return -ENOMEM;
-		if (gap_start <= high_limit && gap_end - gap_start >= length) {
-			/* We found a suitable gap. Clip it with the original
-			 * high_limit.
-			 */
-			if (gap_end > info->high_limit)
-				gap_end = info->high_limit;
 
-			if (align_and_check(&gap_end, gap_start, info,
-					is_shader_code, is_same_4gb_page))
-				return gap_end;
-		}
+		gap_end = mas.last + 1;
+		prev_mas.index = gap_end - 1;
+		prev_mas.last = gap_end - 1;
+		vma = mas_find_rev(&prev_mas, 0);
+		gap_start = vma ? vma->vm_end : 0;
 
-		/* Visit left subtree if it looks promising */
-		if (vma->vm_rb.rb_left) {
-			struct vm_area_struct *left =
-				rb_entry(vma->vm_rb.rb_left,
-					 struct vm_area_struct, vm_rb);
-			if (left->rb_subtree_gap >= length) {
-				vma = left;
-				continue;
-			}
-		}
+		if (align_and_check(&gap_end, gap_start, info,
+				    is_shader_code, is_same_4gb_page))
+			return gap_end;
 
-		/* Go back up the rbtree to find next candidate node */
-		while (true) {
-			struct rb_node *prev = &vma->vm_rb;
+		if (!vma)
+			return -ENOMEM;
 
-			if (!rb_parent(prev))
-				return -ENOMEM;
-			vma = rb_entry(rb_parent(prev),
-				       struct vm_area_struct, vm_rb);
-			if (prev == vma->vm_rb.rb_right) {
-				gap_start = vma->vm_prev ?
-					vma->vm_prev->vm_end : 0;
-				goto check_current;
-			}
-		}
+		high_limit = vma->vm_start;
 	}
 
 	return -ENOMEM;

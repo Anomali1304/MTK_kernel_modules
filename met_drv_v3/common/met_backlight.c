@@ -120,7 +120,6 @@ static ssize_t bl_tag_enable_store(struct kobject *kobj,
 				   struct kobj_attribute *attr, const char *buf, size_t n)
 {
 	int value;
-	int ret;
 
 	if ((n == 0) || (buf == NULL))
 		return -EINVAL;
@@ -135,6 +134,8 @@ static ssize_t bl_tag_enable_store(struct kobject *kobj,
 #if IS_ENABLED(CONFIG_MTK_PRINTK)
 	if (value == 0)
 	{
+		int ret;
+
 		ret = met_tag_oneshot_real(33880, "_MM_BL_", 255);
 
 		update_uartlog_status(true, 1);

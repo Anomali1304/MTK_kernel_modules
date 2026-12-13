@@ -76,7 +76,9 @@
 #include "gl_kal.h"
 #include "gl_wext.h"
 #include "precomp.h"
-#include <stdarg.h>
+#include <linux/stdarg.h>
+#include <net/rps.h>
+#include <net/netdev_rx_queue.h>
 
 #if CFG_SUPPORT_AGPS_ASSIST
 #include <net/netlink.h>
@@ -808,13 +810,12 @@ void kalUpdateMACAddress(IN struct GLUE_INFO *prGlueInfo,
 
 	DBGLOG(INIT, INFO,
 			MACSTR ", " MACSTR ".\n",
-			prGlueInfo->prDevHandler->dev_addr,
+			MAC2STR(prGlueInfo->prDevHandler->dev_addr),
 			MAC2STR(pucMacAddr));
 
 	if (UNEQUAL_MAC_ADDR(prGlueInfo->prDevHandler->dev_addr,
 			     pucMacAddr))
-		memcpy(prGlueInfo->prDevHandler->dev_addr, pucMacAddr,
-		       PARAM_MAC_ADDR_LEN);
+		eth_hw_addr_set(prGlueInfo->prDevHandler, pucMacAddr);
 }
 
 #if CFG_TCP_IP_CHKSUM_OFFLOAD
@@ -1441,7 +1442,7 @@ uint32_t kalRxIndicateOnePkt(IN struct GLUE_INFO
 	}
 #endif
 	if (!in_interrupt())
-		netif_rx_ni(prSkb);
+		netif_rx(prSkb);
 	else
 		netif_rx(prSkb);
 
@@ -1772,7 +1773,7 @@ kalIndicateStatusAndComplete(IN struct GLUE_INFO
 				aisGetConnSettings(prAdapter, ucBssIndex);
 			if (eStatus == WLAN_STATUS_ROAM_OUT_FIND_BEST) {
 #if KERNEL_VERSION(4, 12, 0) <= CFG80211_VERSION_CODE
-				rRoamInfo.bss = bss;
+				rRoamInfo.links[0].bss = bss;
 				rRoamInfo.req_ie = prConnSettings->aucReqIe;
 				rRoamInfo.req_ie_len =
 					prConnSettings->u4ReqIeLength;
@@ -3379,8 +3380,8 @@ static int32_t kalThreadSchedRetrieve(struct task_struct *pThread,
 
 	pSched->time = sec*1000 + usec/1000;
 	pSched->exec = se.sum_exec_runtime;
-	pSched->runnable = se.statistics.wait_sum;
-	pSched->iowait = se.statistics.iowait_sum;
+	pSched->runnable = pThread->stats.wait_sum;
+	pSched->iowait = pThread->stats.iowait_sum;
 
 	return 0;
 #else
@@ -6780,7 +6781,8 @@ kalSetNetAddress(IN struct GLUE_INFO *prGlueInfo,
 	for (i = 0; i < u4NumIPv4Addr; i++) {
 		prParamNetAddr->u2AddressType = PARAM_PROTOCOL_ID_TCP_IP;
 		prParamNetAddr->u2AddressLength = u4AddrLen;
-		kalMemCopy(prParamNetAddr->aucAddress,
+		kalMemCopy((uint8_t *)prParamNetAddr +
+			OFFSET_OF(struct PARAM_NETWORK_ADDRESS, aucAddress),
 			&pucIPv4Addr[i*u4AddrLen*2], u4AddrLen*2);
 
 		prParamNetAddr = (struct PARAM_NETWORK_ADDRESS *)
@@ -6795,7 +6797,8 @@ kalSetNetAddress(IN struct GLUE_INFO *prGlueInfo,
 	for (i = 0; i < u4NumIPv6Addr; i++) {
 		prParamNetAddr->u2AddressType = PARAM_PROTOCOL_ID_TCP_IP;
 		prParamNetAddr->u2AddressLength = u4AddrLen;
-		kalMemCopy(prParamNetAddr->aucAddress,
+		kalMemCopy((uint8_t *)prParamNetAddr +
+			OFFSET_OF(struct PARAM_NETWORK_ADDRESS, aucAddress),
 			   &pucIPv6Addr[i * u4AddrLen], u4AddrLen);
 
 		prParamNetAddr = (struct PARAM_NETWORK_ADDRESS *) ((
@@ -7223,7 +7226,7 @@ u_int8_t kalSendUevent(const char *src)
 	envp[1] = NULL;
 
 	/*send uevent*/
-	strlcpy(event_string, src, sizeof(event_string));
+	strscpy(event_string, src, sizeof(event_string));
 	if (event_string[0] == '\0') { /*string is null*/
 		return FALSE;
 	}
@@ -8218,14 +8221,15 @@ static uint32_t kalPerMonUpdate(IN struct ADAPTER *prAdapter)
 	for (i = 0; i < BSS_DEFAULT_NUM; ++i) {
 		ndev = wlanGetNetDev(glue, i);
 		if (ndev) {
+			struct rtnl_link_stats64 stats;
+
+			dev_get_stats(ndev, &stats);
 			pos += kalSnprintf(pos, end - pos,
 				"[%llu:%llu:%llu:%llu]",
 				(unsigned long long) ndev->stats.tx_dropped,
-				(unsigned long long)
-					atomic_long_read(&ndev->tx_dropped),
+				(unsigned long long) stats.tx_dropped,
 				(unsigned long long) ndev->stats.rx_dropped,
-				(unsigned long long)
-					atomic_long_read(&ndev->rx_dropped));
+				(unsigned long long) stats.rx_dropped);
 		}
 	}
 
@@ -8807,7 +8811,7 @@ void kalIndicateChannelSwitch(IN struct GLUE_INFO *prGlueInfo,
 	DBGLOG(REQ, STATE, "DFS channel switch to %d\n", ucChannelNum);
 
 	cfg80211_chandef_create(&chandef, prChannel, rChannelType);
-	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef);
+	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef, 0);
 }
 #endif
 

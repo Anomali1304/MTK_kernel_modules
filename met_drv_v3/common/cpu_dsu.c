@@ -4,6 +4,11 @@
  */
 
 #include <linux/perf_event.h>
+#ifdef CONFIG_ARM64
+#include <linux/bitfield.h>
+#include <linux/perf/arm_pmuv3.h>
+#include <asm/sysreg.h>
+#endif
 #include "met_drv.h"
 #include "met_kernel_symbol.h"
 #include "interface.h"
@@ -355,7 +360,11 @@ static int cpudsu_process_argument(const char *arg, int len)
 	 * because the selected events are stored in pmu,
 	 * so nr_counters can't large then event count in pmu.
 	 */
-	counters = perf_num_counters();
+#ifdef CONFIG_ARM64
+	counters = (int)FIELD_GET(ARMV8_PMU_PMCR_N, read_sysreg(pmcr_el0)) + 1;
+#else
+	counters = nr_counters;
+#endif
 	if (counters < nr_counters)
 		nr_counters = counters;
 

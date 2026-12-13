@@ -344,10 +344,11 @@ static VOID stp_uart_tty_receive(
 	const unsigned char *data,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
 	PINT8 flags,
-#else
-	const char *flags,
-#endif
 	INT32 count)
+#else
+	const u8 *flags,
+	size_t count)
+#endif
 {
 	UINT32 fifo_avail_len = LDISC_RX_FIFO_SIZE - kfifo_len(g_stp_uart_rx_fifo);
 	UINT32 how_much_put = 0;
@@ -363,7 +364,7 @@ static VOID stp_uart_tty_receive(
 /* write_lock(&g_stp_uart_rx_handling_lock); */
 	if (count > 2000) {
 		/*this is abnormal */
-		UART_PR_ERR("abnormal: buffer count = %d\n", count);
+		UART_PR_ERR("abnormal: buffer count = %zu\n", (size_t)count);
 	}
 	/*How much empty seat? */
 	if (fifo_avail_len > 0) {
@@ -500,16 +501,17 @@ static VOID stp_uart_tty_receive(
 	const unsigned char *data,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
 	PINT8 flags,
-#else
-	const char *flags,
-#endif
 	INT32 count)
+#else
+	const u8 *flags,
+	size_t count)
+#endif
 {
 	UINT32 written;
 
-	/* UART_LOUD_FUNC("URX:%d\n", count); */
+	/* UART_LOUD_FUNC("URX:%zu\n", count); */
 	if (unlikely(count > 2000))
-		UART_PR_WARN("abnormal: buffer count = %d\n", count);
+		UART_PR_WARN("abnormal: buffer count = %zu\n", (size_t)count);
 
 	if (unlikely(!g_stp_uart_rx_fifo || !g_stp_uart_rx_work || !g_stp_uart_rx_wq)) {
 		UART_PR_ERR
@@ -538,10 +540,11 @@ static VOID stp_uart_tty_receive(
 	const unsigned char *data,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
 	PINT8 flags,
-#else
-	const char *flags,
-#endif
 	INT32 count)
+#else
+	const u8 *flags,
+	size_t count)
+#endif
 {
 
 #if 0
@@ -550,7 +553,7 @@ static VOID stp_uart_tty_receive(
 
 	if (count > 2000) {
 		/*this is abnormal */
-		UART_PR_ERR("stp_uart_tty_receive buffer count = %d\n", count);
+		UART_PR_ERR("stp_uart_tty_receive buffer count = %zu\n", (size_t)count);
 	}
 #if 0
 	{
@@ -594,7 +597,7 @@ static VOID stp_uart_tty_receive(
  *
  * Return Value:    Command dependent
  */
-static INT32 stp_uart_tty_ioctl(struct tty_struct *tty, struct file *file, UINT32 cmd, ULONG arg)
+static INT32 stp_uart_tty_ioctl(struct tty_struct *tty, UINT32 cmd, ULONG arg)
 {
 	INT32 err = 0;
 
@@ -607,7 +610,7 @@ static INT32 stp_uart_tty_ioctl(struct tty_struct *tty, struct file *file, UINT3
 		break;
 	default:
 		UART_PR_DBG("<!!> n_tty_ioctl_helper <!!>\n");
-		err = n_tty_ioctl_helper(tty, file, cmd, arg);
+		err = n_tty_ioctl_helper(tty, cmd, arg);
 		break;
 	};
 
@@ -785,6 +788,7 @@ static INT32 mtk_wcn_stp_uart_init(VOID)
 	stp_uart_ldisc.magic = TTY_LDISC_MAGIC;
 #endif
 	stp_uart_ldisc.name = "n_mtkstp";
+	stp_uart_ldisc.num = N_MTKSTP;
 	stp_uart_ldisc.open = stp_uart_tty_open;
 	stp_uart_ldisc.close = stp_uart_tty_close;
 	stp_uart_ldisc.read = stp_uart_tty_read;

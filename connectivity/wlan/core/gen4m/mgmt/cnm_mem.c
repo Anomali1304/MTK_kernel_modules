@@ -1056,8 +1056,10 @@ void cnmStaSendUpdateCmd(struct ADAPTER *prAdapter, struct STA_RECORD *prStaRec,
 	kalMemZero(prCmdContent, sizeof(struct CMD_UPDATE_STA_RECORD));
 
 	if (prTxBfPfmuStaInfo) {
-		memcpy(&prCmdContent->u2PfmuId, prTxBfPfmuStaInfo,
-			sizeof(struct TXBF_PFMU_STA_INFO));
+		memcpy((uint8_t *)prCmdContent +
+		       OFFSET_OF(struct CMD_UPDATE_STA_RECORD, u2PfmuId),
+		       prTxBfPfmuStaInfo,
+		       sizeof(struct TXBF_PFMU_STA_INFO));
 	}
 
 	prCmdContent->ucStaIndex = prStaRec->ucIndex;

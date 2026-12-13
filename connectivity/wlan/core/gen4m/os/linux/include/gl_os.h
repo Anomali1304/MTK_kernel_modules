@@ -138,6 +138,7 @@
 #include <linux/jiffies.h>	/* jiffies */
 #include <linux/delay.h>	/* udelay and mdelay macro */
 #include <linux/sched.h>
+#include <linux/sched/clock.h>
 #include <linux/rtc.h>
 #include <linux/limits.h>
 

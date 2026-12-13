@@ -9,8 +9,12 @@
 #include <asm/sysreg.h>
 
 #if (IS_ENABLED(CONFIG_ARM64) || IS_ENABLED(CONFIG_ARM))
+#include <linux/bitfield.h>
 #include <linux/platform_device.h>
 #include <linux/perf/arm_pmu.h>
+#ifdef CONFIG_ARM64
+#include <linux/perf/arm_pmuv3.h>
+#endif
 #endif
 
 #include <linux/kernel.h>
@@ -124,7 +128,7 @@ static void pmu_pmcr_read(void *data) {
     int core_id = smp_processor_id(); /*0~max cpu*/
     /*u32 i = read_sysreg(pmcr_el0);*/
     if (core_id < NR_CPUS)
-    	*(cpu_pmu_num + core_id) = (read_sysreg(pmcr_el0) >> ARMV8_PMU_PMCR_N_SHIFT) & ARMV8_PMU_PMCR_N_MASK;
+    	*(cpu_pmu_num + core_id) = FIELD_GET(ARMV8_PMU_PMCR_N, read_sysreg(pmcr_el0));
     /*PR_BOOTMSG("[eric debug] core_id=%d, pmcr_el0=%d\n", core_id, i);*/
 }
 
@@ -143,14 +147,15 @@ ssize_t pmu_count_show(struct kobject *kobj,
 #if 0
 	for_each_possible_cpu(cpu) /*for_each_possible_cpu is not used  */
 	{
-		cpu_pmu_num[cpu] = (read_sysreg(pmcr_el0) >> ARMV8_PMU_PMCR_N_SHIFT) & ARMV8_PMU_PMCR_N_MASK;
+		cpu_pmu_num[cpu] = FIELD_GET(ARMV8_PMU_PMCR_N, read_sysreg(pmcr_el0));
 	}
 #else
     for_each_online_cpu(cpu) {
     	smp_call_function_single(cpu, pmu_pmcr_read, cpu_pmu_num, 1);
     }
 #endif
-	ret += snprintf(buf + ret, PAGE_SIZE - ret, "perf_num_counters: %d\n", perf_num_counters());
+	ret += snprintf(buf + ret, PAGE_SIZE - ret, "perf_num_counters: %d\n",
+			(int)FIELD_GET(ARMV8_PMU_PMCR_N, read_sysreg(pmcr_el0)) + 1);
 	ret += snprintf(buf + ret, PAGE_SIZE - ret, "read from pmcr_el10\n");
 
 	for(cpu=0; cpu<NR_CPUS; cpu++)
@@ -841,7 +846,8 @@ static void __annotate_allocated_pmu_counter(unsigned int cpu) {
 				first = 0;
 			}
 			if (!cpu_pmu->write_counter) {
-				pr_debug("(cpu=%d, idx=%d): write_counter not implemented\n");
+				pr_debug("(cpu=%d, idx=%d): write_counter not implemented\n",
+					 cpu, ii);
 				continue;
 			}
 			cpu_pmu->write_counter(ii, metpmu[ii].event,

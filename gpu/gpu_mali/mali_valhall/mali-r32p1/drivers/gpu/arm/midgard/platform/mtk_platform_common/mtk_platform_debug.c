@@ -8,6 +8,7 @@
 #include <mali_kbase_sync.h>
 #include <mali_kbase_mem_linux.h>
 #include <linux/delay.h>
+#include <linux/sched/clock.h>
 #include <linux/seq_file.h>
 #include <platform/mtk_platform_common.h>
 #include <backend/gpu/mali_kbase_pm_defs.h>
@@ -74,7 +75,7 @@ void mtk_common_debug_logbuf_print(struct mtk_debug_logbuf *logbuf, const char *
 
 	rem_nsec = do_div(ts_nsec, 1000000000);
 	scnprintf(logbuf->entries + offset,
-	          MTK_DEBUG_LOGBUF_ENTRY_SIZE, "[%5lu.%06lu] %s",
+	          MTK_DEBUG_LOGBUF_ENTRY_SIZE, "[%5u.%06u] %s",
 	          (uint32_t)ts_nsec, rem_nsec / 1000, buffer);
 
 	/* Update the circular buffer indices */

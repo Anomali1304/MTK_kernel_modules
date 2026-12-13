@@ -10,7 +10,9 @@ ifndef TOP
 endif
 
 # Force build fail on modpost warning
+ifeq ($(KBUILD_MODPOST_WARN),)
 KBUILD_MODPOST_FAIL_ON_WARNINGS := y
+endif
 
 ifneq ($(ADAPTOR_MODULE_NAME),)
     MODULE_NAME := $(ADAPTOR_MODULE_NAME)

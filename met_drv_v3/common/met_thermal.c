@@ -63,6 +63,17 @@ static void met_thermal_delete(void)
     sysfs_remove_file(kobj_thermal, &ext_tz_attr.attr);
 }
 
+static bool met_tz_has_polling_np(struct device_node *np)
+{
+    u32 polling_delay = 0;
+
+    if (!np)
+        return false;
+
+    return !of_property_read_u32(np, "polling-delay", &polling_delay) &&
+           polling_delay != 0;
+}
+
 static void get_thermal_zone_from_dts(void) {
     struct device_node *np = NULL, *child = NULL;
     unsigned int tz_idx = 0;
@@ -86,24 +97,29 @@ static void get_thermal_zone_from_dts(void) {
         }
 
         // Do not interfere original kernel polling
-        if (tz->polling_delay) {
+        if (met_tz_has_polling_np(child)) {
             continue;
         }
 
         dts_tz_list[tz_idx++] = tz;
     }
 
+    of_node_put(np);
     dts_tz_num = tz_idx;
     dts_tz_updated = true;
 }
 
 static void get_thermal_zone_from_ext(void) {
     char *cur = ext_tz_str, *tz_name;
+    struct device_node *tz_root = of_find_node_by_name(NULL, "thermal-zones");
     struct thermal_zone_device *tz;
     unsigned int tz_idx = 0;
     const char *delim_comma = ",";
 
     while (cur != NULL) {
+        struct device_node *child = NULL;
+        bool has_polling;
+
         tz_name = strsep(&cur, delim_comma);
 
         tz = thermal_zone_get_zone_by_name(tz_name);
@@ -112,13 +128,24 @@ static void get_thermal_zone_from_ext(void) {
         }
 
         // Do not interfere original kernel polling
-        if (tz->polling_delay) {
+        child = dev_of_node(thermal_zone_device(tz));
+        if (child) {
+            has_polling = met_tz_has_polling_np(child);
+        } else if (tz_root && tz_name) {
+            child = of_get_child_by_name(tz_root, tz_name);
+            has_polling = met_tz_has_polling_np(child);
+            of_node_put(child);
+        } else {
+            has_polling = false;
+        }
+        if (has_polling) {
             continue;
         }
 
         ext_tz_list[tz_idx++] = tz;
     }
 
+    of_node_put(tz_root);
     ext_tz_num = tz_idx;
 }
 
@@ -189,11 +216,11 @@ static int thermal_print_header(char *buf, int len)
         ret += SNPRINTF(buf + ret, buf_len - ret, "%s ", dts_tz_header);
         for(i=0; i<(dts_tz_num-1); i++) {
             if (dts_tz_list[i]) {
-                ret += SNPRINTF(buf + ret, buf_len - ret, "%s, ", dts_tz_list[i]->type);
+                ret += SNPRINTF(buf + ret, buf_len - ret, "%s, ", thermal_zone_device_type(dts_tz_list[i]));
             }
         }
         if (dts_tz_list[dts_tz_num-1]) {
-            ret += SNPRINTF(buf + ret, buf_len - ret, "%s\n", dts_tz_list[dts_tz_num-1]->type);
+            ret += SNPRINTF(buf + ret, buf_len - ret, "%s\n", thermal_zone_device_type(dts_tz_list[dts_tz_num-1]));
         }
     }
 
@@ -201,11 +228,11 @@ static int thermal_print_header(char *buf, int len)
         ret += SNPRINTF(buf + ret, buf_len - ret, "%s ", ext_tz_header);
         for(i=0; i<(ext_tz_num-1); i++) {
             if (ext_tz_list[i]) {
-                ret += SNPRINTF(buf + ret, buf_len - ret, "%s, ", ext_tz_list[i]->type);
+                ret += SNPRINTF(buf + ret, buf_len - ret, "%s, ", thermal_zone_device_type(ext_tz_list[i]));
             }
         }
         if (ext_tz_list[ext_tz_num-1]) {
-            ret += SNPRINTF(buf + ret, buf_len - ret, "%s\n", ext_tz_list[ext_tz_num-1]->type);
+            ret += SNPRINTF(buf + ret, buf_len - ret, "%s\n", thermal_zone_device_type(ext_tz_list[ext_tz_num-1]));
         }
 
         clear_ext_tz();

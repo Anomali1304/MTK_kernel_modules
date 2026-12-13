@@ -3076,29 +3076,38 @@ rlmDomainBuildCmdByDefaultTable(struct CMD_SET_COUNTRY_CHANNEL_POWER_LIMIT
 						& BIT(i)) == 0) {
 
 				if (eType == PWR_LIMIT_TYPE_COMP_11AX)
-					kalMemSet(&prPwrLmtHE->cPwrLimitRU26L,
+					kalMemSet((uint8_t *)prPwrLmtHE +
+						OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT_HE,
+							cPwrLimitRU26L),
 						cLmtBand,
 						PWR_LIMIT_HE_NUM);
 				else if (eType ==
 					PWR_LIMIT_TYPE_COMP_11AX_BW160)
-					kalMemSet(
-					  &prPwrLmtHEBW160->cPwrLimitRU26L,
-					  cLmtBand,
-					  PWR_LIMIT_HE_BW160_NUM);
+					kalMemSet((uint8_t *)prPwrLmtHEBW160 +
+						OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT_HE_BW160,
+							cPwrLimitRU26L),
+						cLmtBand,
+						PWR_LIMIT_HE_BW160_NUM);
 #if (CFG_SUPPORT_WIFI_6G == 1)
 				else if (eType == PWR_LIMIT_TYPE_COMP_6E_1 ||
 					eType == PWR_LIMIT_TYPE_COMP_6E_2 ||
 					eType == PWR_LIMIT_TYPE_COMP_6E_3)
-					kalMemSet(&prPwrLmt6E->cPwrLimitRU26L,
+					kalMemSet((uint8_t *)prPwrLmt6E +
+						OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT_6E,
+							cPwrLimitRU26L),
 						cLmtBand,
 						PWR_LIMIT_6E_NUM);
 #endif
 				else if (eType == PWR_LIMIT_TYPE_COMP_11AC ||
 					eType == PWR_LIMIT_TYPE_COMP_11AC_V2)
 #if (CFG_SUPPORT_DYNA_TX_PWR_CTRL_11AC_V2_SETTING == 1)
-					kalMemSet(&prPwrLimit->cPwrLimitCCK_L,
+					kalMemSet((uint8_t *)prPwrLimit +
+						OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT,
+							cPwrLimitCCK_L),
 #else
-					kalMemSet(&prPwrLimit->cPwrLimitCCK,
+					kalMemSet((uint8_t *)prPwrLimit +
+						OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT,
+							cPwrLimitCCK),
 #endif
 					cLmtBand,
 					PWR_LIMIT_NUM);
@@ -3335,11 +3344,13 @@ void rlmDomainCopyFromConfigTable(struct CMD_CHANNEL_POWER_LIMIT *prCmdPwrLimit,
 
 
 #if (CFG_SUPPORT_DYNA_TX_PWR_CTRL_11AC_V2_SETTING == 1)
-	kalMemCopy(&prCmdPwrLimit->cPwrLimitCCK_L,
+	kalMemCopy((uint8_t *)prCmdPwrLimit +
+		   OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT, cPwrLimitCCK_L),
 		   &prPwrLimitConfig->aucPwrLimit[0],
 		   PWR_LIMIT_NUM);
 #else
-	kalMemCopy(&prCmdPwrLimit->cPwrLimitCCK,
+	kalMemCopy((uint8_t *)prCmdPwrLimit +
+		   OFFSET_OF(struct CMD_CHANNEL_POWER_LIMIT, cPwrLimitCCK),
 		   &prPwrLimitConfig->aucPwrLimit[0],
 		   PWR_LIMIT_NUM);
 #endif /* CFG_SUPPORT_DYNA_TX_PWR_CTRL_11AC_V2_SETTING */
@@ -3920,7 +3931,10 @@ u_int32_t rlmDomainInitTxPwrLimitPerRateCmd(
 		}
 
 		/*initialize tx pwr table*/
-		kalMemSet(prCmd[band_idx]->rChannelPowerLimit, MAX_TX_POWER,
+		kalMemSet((uint8_t *)prCmd[band_idx] +
+			OFFSET_OF(struct CMD_SET_TXPOWER_COUNTRY_TX_POWER_LIMIT_PER_RATE,
+				rChannelPowerLimit),
+			MAX_TX_POWER,
 			ch_cnt * u4ChPwrLimitSize);
 
 		prCmd[band_idx]->ucNum = ch_cnt;

@@ -365,6 +365,7 @@ static int osal_thread_sched_retrieve(P_OSAL_THREAD pThread,
 {
 #ifdef CONFIG_SCHEDSTATS
 	struct sched_entity se;
+	struct sched_statistics stats;
 	unsigned long long sec;
 	unsigned long usec;
 
@@ -378,12 +379,13 @@ static int osal_thread_sched_retrieve(P_OSAL_THREAD pThread,
 		return -2;
 
 	memcpy(&se, &pThread->pThread->se, sizeof(struct sched_entity));
+	memcpy(&stats, &pThread->pThread->stats, sizeof(struct sched_statistics));
 	osal_get_local_time(&sec, &usec);
 
 	sched->time = sec*1000 + usec/1000;
 	sched->exec = se.sum_exec_runtime;
-	sched->runnable = se.statistics.wait_sum;
-	sched->iowait = se.statistics.iowait_sum;
+	sched->runnable = stats.wait_sum;
+	sched->iowait = stats.iowait_sum;
 
 	return 0;
 #else

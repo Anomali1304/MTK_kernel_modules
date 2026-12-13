@@ -61,7 +61,7 @@ enum conninfra_pwr_on_rollback_type
 */
 
 static int mtk_conninfra_probe(struct platform_device *pdev);
-static int mtk_conninfra_remove(struct platform_device *pdev);
+static void mtk_conninfra_remove(struct platform_device *pdev);
 static int mtk_conninfra_suspend(void);
 static int mtk_conninfra_resume(void);
 static int get_consys_platform_ops(struct platform_device *pdev);
@@ -241,12 +241,14 @@ int _consys_hw_pwr_on_rollback(enum conninfra_pwr_on_rollback_type type)
 			consys_hw_clock_fail_dump();
 			if (ret)
 				pr_info("Conninfra bus error, code=%d", ret);
+			fallthrough;
 		case CONNINFRA_PWR_ON_CONNINFRA_HW_POWER_FAIL:
 			if (consys_hw_ops->consys_plt_conninfra_on_power_ctrl) {
 				ret = consys_hw_ops->consys_plt_conninfra_on_power_ctrl(0);
 				if (ret)
 					pr_err("[%s] turn off hw power fail, ret=%d\n", __func__, ret);
 			}
+			fallthrough;
 		case CONNINFRA_PWR_ON_PMIC_ON_FAIL:
 			ret = pmic_mng_common_power_ctrl(0);
 			if (ret)
@@ -747,7 +749,7 @@ int mtk_conninfra_probe(struct platform_device *pdev)
 	return 0;
 }
 
-int mtk_conninfra_remove(struct platform_device *pdev)
+static void mtk_conninfra_remove(struct platform_device *pdev)
 {
 	atomic_set(&g_hw_init_done, 0);
 
@@ -760,7 +762,6 @@ int mtk_conninfra_remove(struct platform_device *pdev)
 		g_pdev = NULL;
 
 	osal_sleepable_lock_deinit(&g_adie_chipid_lock);
-	return 0;
 }
 
 static int mtk_conninfra_suspend(void)

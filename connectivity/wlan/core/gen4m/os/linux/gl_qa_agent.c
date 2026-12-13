@@ -7531,13 +7531,20 @@ static int32_t HQA_MUSetMUTable(struct net_device *prNetDev,
 	int32_t i4Ret = 0;
 	uint8_t *prTable;
 	uint16_t u2Len = 0;
+	uint32_t u4CmdLen = 0;
 	uint32_t u4SuMu = 0;
-
-	prTable = kmalloc_array(u2Len, sizeof(uint8_t), GFP_KERNEL);
 
 	DBGLOG(RFTEST, INFO, "QA_AGENT HQA_MUSetMUTable\n");
 
-	u2Len = ntohl(HqaCmdFrame->Length) - sizeof(u4SuMu);
+	u4CmdLen = ntohl(HqaCmdFrame->Length);
+	if (u4CmdLen < sizeof(u4SuMu) ||
+	    (u4CmdLen - sizeof(u4SuMu)) > (sizeof(HqaCmdFrame->Data) - 4))
+		return -EINVAL;
+
+	u2Len = u4CmdLen - sizeof(u4SuMu);
+	prTable = kmalloc_array(u2Len, sizeof(uint8_t), GFP_KERNEL);
+	if (!prTable)
+		return -ENOMEM;
 
 	memcpy(&u4SuMu, HqaCmdFrame->Data + 4 * 0, 4);
 	u4SuMu = ntohl(u4SuMu);
@@ -7545,6 +7552,7 @@ static int32_t HQA_MUSetMUTable(struct net_device *prNetDev,
 	memcpy(prTable, HqaCmdFrame->Data + 4, u2Len);
 
 	i4Ret = Set_MUSetMUTable(prNetDev, prTable);
+	kfree(prTable);
 
 	ResponseToQA(HqaCmdFrame, prIwReqData, 2, i4Ret);
 

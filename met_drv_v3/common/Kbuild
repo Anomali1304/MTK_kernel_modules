@@ -26,8 +26,6 @@ ccflags-y += -I$(MET_API_DIR)
 ccflags-y += -I$(srctree)/include/
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/
-ccflags-y += -I$(srctree)/drivers/misc/mediatek/leds/
-ccflags-y += -I$(srctree)/drivers/misc/mediatek/met_drv/core/
 
 ccflags-y += $(EXTRA_ARGS) $(EXTRA_CFLAGS)
 #ccflags-y += -DONDIEMET_MOUNT_DEBUGFS

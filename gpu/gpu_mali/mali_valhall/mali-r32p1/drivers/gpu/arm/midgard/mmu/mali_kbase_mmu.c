@@ -2325,9 +2325,9 @@ static void mmu_teardown_level(struct kbase_device *kbdev,
 
 	lockdep_assert_held(&mmut->mmu_lock);
 
-	pgd_page = kmap_atomic(pfn_to_page(PFN_DOWN(pgd)));
+	pgd_page = kmap_local_page(pfn_to_page(PFN_DOWN(pgd)));
 
-	/* kmap_atomic should NEVER fail. */
+	/* kmap_local_page should NEVER fail. */
 	if (WARN_ON_ONCE(pgd_page == NULL))
 		return;
 	/* Copy the page to our preallocated buffer so that we can minimize
@@ -2338,7 +2338,7 @@ static void mmu_teardown_level(struct kbase_device *kbdev,
     }
     /* Invalidate page after copying */
 	mmu_mode->entries_invalidate(pgd_page, KBASE_MMU_PAGE_ENTRIES);
-	kunmap_atomic(pgd_page);
+	kunmap_local(pgd_page);
 	pgd_page = pgd_page_buffer;
 
     if (level != MIDGARD_MMU_BOTTOMLEVEL) {

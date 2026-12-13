@@ -1186,27 +1186,27 @@ struct ACTION_FRAME_SIZE_MAP {
 
 /* DW20 */
 #define RX_RPT_GET_RXV_PRXV_BYTE_COUNT(_prRxReport)	\
-		((((_prRxReport)->rRxvBlk[0].u4Header[0]) & \
+		(((((struct HW_MAC_RX_RPT_BLK *)(_prRxReport)->rRxvBlk)->u4Header[0]) & \
 		RX_RPT_RXV_PRXV_BYTE_COUNT_MASK) >> \
 		RX_RPT_RXV_PRXV_BYTE_COUNT_SHIFT)
 
 #define RX_RPT_GET_RXV_TYPE_CRXV1_VLD(_prRxReport)	\
-		((((_prRxReport)->rRxvBlk[0].u4Header[0]) & \
+		(((((struct HW_MAC_RX_RPT_BLK *)(_prRxReport)->rRxvBlk)->u4Header[0]) & \
 		RX_RPT_RXV_TYPE_CRXV1_VLD_MASK) >> \
 		RX_RPT_RXV_TYPE_CRXV1_VLD_SHIFT)
 
 #define RX_RPT_GET_RXV_TYPE_PRXV1_VLD(_prRxReport)	\
-		((((_prRxReport)->rRxvBlk[0].u4Header[0]) & \
+		(((((struct HW_MAC_RX_RPT_BLK *)(_prRxReport)->rRxvBlk)->u4Header[0]) & \
 		RX_RPT_RXV_TYPE_PRXV1_VLD_MASK) >> \
 		RX_RPT_RXV_TYPE_PRXV1_VLD_SHIFT)
 
 #define RX_RPT_GET_RXV_TYPE_PRXV2_VLD(_prRxReport)	\
-		((((_prRxReport)->rRxvBlk[0].u4Header[0]) & \
+		(((((struct HW_MAC_RX_RPT_BLK *)(_prRxReport)->rRxvBlk)->u4Header[0]) & \
 		RX_RPT_RXV_TYPE_PRXV2_VLD_MASK) >> \
 		RX_RPT_RXV_TYPE_PRXV2_VLD_SHIFT)
 
 #define RX_RPT_GET_RXV_TYPE_CRXV2_VLD(_prRxReport)	\
-		((((_prRxReport)->rRxvBlk[0].u4Header[0]) & \
+		(((((struct HW_MAC_RX_RPT_BLK *)(_prRxReport)->rRxvBlk)->u4Header[0]) & \
 		RX_RPT_RXV_TYPE_CRXV2_VLD_MASK) >> \
 		RX_RPT_RXV_TYPE_CRXV2_VLD_SHIFT)
 

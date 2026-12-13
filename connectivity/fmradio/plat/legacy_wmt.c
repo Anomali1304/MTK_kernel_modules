@@ -348,6 +348,72 @@ signed int __weak mt6635_fm_rds_ops_unregister(struct fm_rds_interface *ri)
 	return -1;
 }
 
+static signed int fm_low_ops_register_cb(struct fm_callback *cb,
+					 struct fm_basic_interface *bi)
+{
+	return fm_low_ops_register(cb, bi);
+}
+
+static signed int fm_low_ops_unregister_cb(struct fm_basic_interface *bi)
+{
+	return fm_low_ops_unregister(bi);
+}
+
+static signed int fm_rds_ops_register_cb(struct fm_basic_interface *bi,
+					 struct fm_rds_interface *ri)
+{
+	return fm_rds_ops_register(bi, ri);
+}
+
+static signed int fm_rds_ops_unregister_cb(struct fm_rds_interface *ri)
+{
+	return fm_rds_ops_unregister(ri);
+}
+
+static signed int mt6631_fm_low_ops_register_cb(
+	struct fm_callback *cb, struct fm_basic_interface *bi)
+{
+	return mt6631_fm_low_ops_register(cb, bi);
+}
+
+static signed int mt6631_fm_low_ops_unregister_cb(struct fm_basic_interface *bi)
+{
+	return mt6631_fm_low_ops_unregister(bi);
+}
+
+static signed int mt6631_fm_rds_ops_register_cb(
+	struct fm_basic_interface *bi, struct fm_rds_interface *ri)
+{
+	return mt6631_fm_rds_ops_register(bi, ri);
+}
+
+static signed int mt6631_fm_rds_ops_unregister_cb(struct fm_rds_interface *ri)
+{
+	return mt6631_fm_rds_ops_unregister(ri);
+}
+
+static signed int mt6635_fm_low_ops_register_cb(
+	struct fm_callback *cb, struct fm_basic_interface *bi)
+{
+	return mt6635_fm_low_ops_register(cb, bi);
+}
+
+static signed int mt6635_fm_low_ops_unregister_cb(struct fm_basic_interface *bi)
+{
+	return mt6635_fm_low_ops_unregister(bi);
+}
+
+static signed int mt6635_fm_rds_ops_register_cb(
+	struct fm_basic_interface *bi, struct fm_rds_interface *ri)
+{
+	return mt6635_fm_rds_ops_register(bi, ri);
+}
+
+static signed int mt6635_fm_rds_ops_unregister_cb(struct fm_rds_interface *ri)
+{
+	return mt6635_fm_rds_ops_unregister(ri);
+}
+
 void register_fw_ops_init(void)
 {
 	struct fm_ext_interface *ei = &fm_wcn_ops.ei;
@@ -370,31 +436,31 @@ void register_fw_ops_init(void)
 	WCN_DBG(FM_NTC | CHIP, "adie=0x%x\n", adie);
 
 	if (adie == 0x6631) {
-		ei->low_ops_register = mt6631_fm_low_ops_register;
-		ei->low_ops_unregister = mt6631_fm_low_ops_unregister;
-		ei->rds_ops_register = mt6631_fm_rds_ops_register;
-		ei->rds_ops_unregister = mt6631_fm_rds_ops_unregister;
+		ei->low_ops_register = mt6631_fm_low_ops_register_cb;
+		ei->low_ops_unregister = mt6631_fm_low_ops_unregister_cb;
+		ei->rds_ops_register = mt6631_fm_rds_ops_register_cb;
+		ei->rds_ops_unregister = mt6631_fm_rds_ops_unregister_cb;
 	} else if (adie == 0x6635) {
-		ei->low_ops_register = mt6635_fm_low_ops_register;
-		ei->low_ops_unregister = mt6635_fm_low_ops_unregister;
-		ei->rds_ops_register = mt6635_fm_rds_ops_register;
-		ei->rds_ops_unregister = mt6635_fm_rds_ops_unregister;
+		ei->low_ops_register = mt6635_fm_low_ops_register_cb;
+		ei->low_ops_unregister = mt6635_fm_low_ops_unregister_cb;
+		ei->rds_ops_register = mt6635_fm_rds_ops_register_cb;
+		ei->rds_ops_unregister = mt6635_fm_rds_ops_unregister_cb;
 	} else {
 #if defined(MT6631_FM)
-		ei->low_ops_register = mt6631_fm_low_ops_register;
-		ei->low_ops_unregister = mt6631_fm_low_ops_unregister;
-		ei->rds_ops_register = mt6631_fm_rds_ops_register;
-		ei->rds_ops_unregister = mt6631_fm_rds_ops_unregister;
+		ei->low_ops_register = mt6631_fm_low_ops_register_cb;
+		ei->low_ops_unregister = mt6631_fm_low_ops_unregister_cb;
+		ei->rds_ops_register = mt6631_fm_rds_ops_register_cb;
+		ei->rds_ops_unregister = mt6631_fm_rds_ops_unregister_cb;
 #elif defined(MT6635_FM)
-		ei->low_ops_register = mt6635_fm_low_ops_register;
-		ei->low_ops_unregister = mt6635_fm_low_ops_unregister;
-		ei->rds_ops_register = mt6635_fm_rds_ops_register;
-		ei->rds_ops_unregister = mt6635_fm_rds_ops_unregister;
+		ei->low_ops_register = mt6635_fm_low_ops_register_cb;
+		ei->low_ops_unregister = mt6635_fm_low_ops_unregister_cb;
+		ei->rds_ops_register = mt6635_fm_rds_ops_register_cb;
+		ei->rds_ops_unregister = mt6635_fm_rds_ops_unregister_cb;
 #else
-		ei->low_ops_register = fm_low_ops_register;
-		ei->low_ops_unregister = fm_low_ops_unregister;
-		ei->rds_ops_register = fm_rds_ops_register;
-		ei->rds_ops_unregister = fm_rds_ops_unregister;
+		ei->low_ops_register = fm_low_ops_register_cb;
+		ei->low_ops_unregister = fm_low_ops_unregister_cb;
+		ei->rds_ops_register = fm_rds_ops_register_cb;
+		ei->rds_ops_unregister = fm_rds_ops_unregister_cb;
 #endif
 	}
 }

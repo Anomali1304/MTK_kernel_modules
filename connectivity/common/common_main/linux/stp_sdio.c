@@ -3579,7 +3579,12 @@ static VOID stp_sdio_exit(VOID)
 	mtk_wcn_hif_sdio_client_unreg(&g_stp_sdio_cltinfo);
 
 	/* 4 <1.2> stop Tx tasklet/Rx work queue of the host */
-	flush_scheduled_work();
+#if !STP_SDIO_OWN_THREAD
+	if (g_stp_sdio_host_info.tx_work.func)
+		flush_work(&g_stp_sdio_host_info.tx_work);
+	if (g_stp_sdio_host_info.rx_work.func)
+		flush_work(&g_stp_sdio_host_info.rx_work);
+#endif
 	STPSDIO_PR_DBG("flush scheduled work end\n");
 
 	/* 4 <1.3> return ownership to firmware of the host */

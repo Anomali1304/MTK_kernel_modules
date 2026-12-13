@@ -232,7 +232,10 @@ static long fw_log_wifi_unlocked_ioctl(struct file *filp, unsigned int cmd, unsi
 		schedule_work(&getFwVerQ);
 		flush_work(&getFwVerQ);
 
-		copy_to_user((char *) arg, ver_name, ver_length);
+		if (copy_to_user((char __user *)arg, ver_name, ver_length)) {
+			WIFI_ERR_FUNC("copy_to_user failed\n");
+			ret = -EFAULT;
+		}
 		WIFI_INFO_FUNC("fw_log_wifi_unlocked_ioctl WIFI_FW_LOG_IOCTL_GET_VERSION end\n");
 		break;
 	}
@@ -379,7 +382,7 @@ int fw_log_wifi_init(void)
 	if (result < 0)
 		return result;
 
-	fw_log_wifi_dev->driver_class = class_create(THIS_MODULE, FW_LOG_WIFI_DRIVER_NAME);
+	fw_log_wifi_dev->driver_class = class_create(FW_LOG_WIFI_DRIVER_NAME);
 
 	if (IS_ERR(fw_log_wifi_dev->driver_class)) {
 		result = -ENOMEM;

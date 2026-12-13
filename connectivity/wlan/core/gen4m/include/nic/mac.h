@@ -2138,7 +2138,7 @@ struct BOOTP_PROTOCOL {
 	uint8_t aucCHAddr[16];
 	uint8_t aucServerName[64];
 	uint8_t aucFileName[128];
-	uint8_t aucOptions[0];
+	uint8_t aucOptions[];
 } __KAL_ATTRIB_PACKED__;
 
 /* IEEE 802.11 WLAN Frame Structure */
@@ -2527,7 +2527,7 @@ struct IE_TPC_REPORT {
 struct IE_SUPPORTED_CHANNELS {
 	uint8_t ucId;
 	uint8_t ucLength;
-	uint8_t ucChannelNum[0];
+	uint8_t ucChannelNum[];
 } __KAL_ATTRIB_PACKED__;
 
 /* 7.3.2.20 Channel Switch Announcement element*/

@@ -16,7 +16,9 @@
 *    Any definitions in this file will be shared among GLUE Layer and internal Driver Stack.
 */
 
+#include <linux/of.h>
 #include <linux/of_device.h>
+#include <linux/platform_device.h>
 #include <linux/regmap.h>
 #include "clock_mng.h"
 

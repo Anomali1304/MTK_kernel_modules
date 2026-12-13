@@ -270,12 +270,12 @@ subdir-ccflags-y += $(ccflags-y)
 
 # MTK: Tell the Linux build system from which .o file to create the kernel module
 # LD1.0
-ifneq ($(CONFIG_MTK_GPU_VERSION),"")
+ifneq ($(subst ",,$(CONFIG_MTK_GPU_VERSION)),)
 obj-$(CONFIG_MALI_MIDGARD) += mali_kbase.o
 # LD2.0
 else ifneq ($(wildcard $(KO_CODE_PATH)/platform/$(MTK_PLATFORM)),)
 obj-$(CONFIG_MALI_MIDGARD) += mali_kbase_$(MTK_PLATFORM).o
-mali_kbase_$(MTK_PLATFORM)-y := mali_kbase.o
+mali_kbase_$(MTK_PLATFORM)-y = $(mali_kbase-y)
 endif
 
 ifeq ($(CONFIG_MTK_TRUSTED_MEMORY_SUBSYSTEM), y)
@@ -283,8 +283,12 @@ ifeq ($(CONFIG_MTK_TRUSTED_MEMORY_SUBSYSTEM), y)
     ccflags-y += -I$(srctree)/drivers/staging/android/ion
 endif
 
+ifeq ($(CONFIG_MALI_ARBITRATION),y)
 obj-$(CONFIG_MALI_ARBITRATION) += arbitration/
+endif
+ifeq ($(CONFIG_MALI_KUTF),y)
 obj-$(CONFIG_MALI_KUTF)    += tests/
+endif
 
 mali_kbase-y += \
     mali_kbase_cache_policy.o \

@@ -129,7 +129,9 @@ void mscsAddFiveTuple(IN struct ADAPTER *prAdapter,
 		DBGLOG(TX, WARN, "No memory for 5 tuple\n");
 		return;
 	}
-	kalMemCopy(&prEntry->u4SrcIp, prTargetTuple, LEN_OF_FIVE_TUPLE);
+	kalMemCopy((uint8_t *)prEntry +
+		   OFFSET_OF(struct MSCS_FIVE_TUPLE_T, u4SrcIp),
+		   prTargetTuple, LEN_OF_FIVE_TUPLE);
 	LINK_INSERT_TAIL(prMonitorList, &prEntry->rLinkEntry);
 }
 
@@ -263,7 +265,9 @@ void mscsAddTcpForMonitor(IN struct ADAPTER *prAdapter,
 		DBGLOG(TX, WARN, "No memory for TCP Monitor\n");
 		return;
 	}
-	kalMemCopy(&prEntry->u4SrcIp, prTargetTuple, LEN_OF_TCP_INFO);
+	kalMemCopy((uint8_t *)prEntry +
+		   OFFSET_OF(struct MSCS_TCP_INFO_T, u4SrcIp),
+		   prTargetTuple, LEN_OF_TCP_INFO);
 	LINK_INSERT_TAIL(prMonitorList, &prEntry->rLinkEntry);
 }
 
@@ -667,8 +671,9 @@ uint32_t mscsRequest(IN struct ADAPTER *prAdapter,
 	if (u4Status == WLAN_STATUS_SUCCESS) {
 		DBGLOG(TX, TRACE, "[F] add 5-tuple\n");
 		/* pucTargetFiveTuple = GET_SRC_IP_BY_IE(pucTCLAS);  */
-		kalMemCopy(&rTargetFiveTuple.u4SrcIp,
-			GET_SRC_IP_BY_IE(pucTCLAS), 12);
+		kalMemCopy((uint8_t *)&rTargetFiveTuple +
+			   OFFSET_OF(struct MSCS_FIVE_TUPLE_T, u4SrcIp),
+			   GET_SRC_IP_BY_IE(pucTCLAS), 12);
 		rTargetFiveTuple.ucProtocol = GET_PROTOCOL_BY_IE(pucTCLAS);
 		DBGLOG_MEM8(TX, TRACE, &rTargetFiveTuple.u4SrcIp,
 			LEN_OF_FIVE_TUPLE);
