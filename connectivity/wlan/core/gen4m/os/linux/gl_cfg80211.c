@@ -517,6 +517,7 @@ static uint32_t wlanGetTxRateFromLinkStats(
 {
 	uint32_t rStatus = WLAN_STATUS_NOT_SUPPORTED;
 #if CFG_SUPPORT_LLS
+	static u_int8_t fgLlsUnsupported = FALSE;
 	uint32_t u4MaxTxRate, u4Nss;
 	union {
 		struct CMD_GET_STATS_LLS cmd;
@@ -528,6 +529,9 @@ static uint32_t wlanGetTxRateFromLinkStats(
 
 	if (unlikely(ucBssIndex >= BSSID_NUM))
 		return WLAN_STATUS_FAILURE;
+
+	if (fgLlsUnsupported)
+		return WLAN_STATUS_NOT_SUPPORTED;
 
 	kalMemZero(&query, sizeof(query));
 	query.cmd.u4Tag = STATS_LLS_TAG_CURRENT_TX_RATE;
@@ -542,15 +546,21 @@ static uint32_t wlanGetTxRateFromLinkStats(
 			TRUE,
 			TRUE,
 			&u4QueryInfoLen);
-	DBGLOG(REQ, INFO, "kalIoctl=%x, %u bytes",
-				rStatus, u4QueryInfoLen);
-	targetRateInfo = query.rate_info.arTxRateInfo[ucBssIndex];
-	DBGLOG_HEX(REQ, INFO, &query.rate_info, sizeof(query.rate_info));
 
 	if (unlikely(rStatus != WLAN_STATUS_SUCCESS)) {
+		if (rStatus == WLAN_STATUS_FAILURE && u4QueryInfoLen == 0) {
+			fgLlsUnsupported = TRUE;
+			DBGLOG(REQ, INFO,
+			       "wlanQueryLinkStats unsupported by FW, disabling poll\n");
+			return WLAN_STATUS_NOT_SUPPORTED;
+		}
 		DBGLOG(REQ, INFO, "wlanQueryLinkStats return fail\n");
 		return rStatus;
 	}
+	DBGLOG(REQ, TRACE, "kalIoctl=%x, %u bytes",
+				rStatus, u4QueryInfoLen);
+	targetRateInfo = query.rate_info.arTxRateInfo[ucBssIndex];
+	DBGLOG_HEX(REQ, TRACE, &query.rate_info, sizeof(query.rate_info));
 	if (unlikely(u4QueryInfoLen != sizeof(
 		struct EVENT_STATS_LLS_TX_RATE_INFO))) {
 		DBGLOG(REQ, INFO, "wlanQueryLinkStats return len unexpected\n");
