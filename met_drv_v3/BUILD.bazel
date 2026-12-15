@@ -1,0 +1,34 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+filegroup(
+    name = "met_shared_srcs",
+    srcs = glob(
+        [
+            "*",
+            "common/**",
+            "default/**",
+            "met_api/*",
+        ],
+        exclude = ["BUILD.bazel"],
+    ),
+    visibility = ["//vendor/mediatek/kernel_modules/met_drv_v3:__subpackages__"],
+)
+
+kernel_module(
+    name = "met_drv_v3",
+    srcs = [
+        ":met_shared_srcs",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_backlight_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_emi_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_gpu_adv_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_gpu_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_ipi_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_mcupm_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_scmi_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_sspm_api:headers",
+        "//vendor/mediatek/kernel_modules/met_drv_v3/met_api/met_vcore_api:headers",
+    ],
+    outs = ["met.ko"],
+    kernel_build = "//common:rock",
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

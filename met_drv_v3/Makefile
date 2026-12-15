@@ -6,6 +6,7 @@ endif
 all: PRIVATE_SYMBOLS := $(extra_symbols)
 all:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
+ifneq ($(KLEAF_BUILD),1)
 ifneq (,$(wildcard ../met_drv_secure_v3))
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/../met_drv_secure_v3 modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(PRIVATE_SYMBOLS)"
 endif
@@ -18,9 +19,11 @@ endif
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_mcupm_api modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(PRIVATE_SYMBOLS)"
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_ipi_api modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(PRIVATE_SYMBOLS)"
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_scmi_api modules $(KBUILD_OPTIONS) KBUILD_EXTRA_SYMBOLS="$(PRIVATE_SYMBOLS)"
+endif
 
 modules_install:
 	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+ifneq ($(KLEAF_BUILD),1)
 ifneq (,$(wildcard ../met_drv_secure_v3))
 	$(MAKE) M=$(M)/../met_drv_secure_v3 -C $(KERNEL_SRC) modules_install
 endif
@@ -33,9 +36,11 @@ endif
 	$(MAKE) M=$(M)/met_api/met_mcupm_api -C $(KERNEL_SRC) modules_install
 	$(MAKE) M=$(M)/met_api/met_ipi_api -C $(KERNEL_SRC) modules_install
 	$(MAKE) M=$(M)/met_api/met_scmi_api -C $(KERNEL_SRC) modules_install
+endif
 
 clean:
 	$(MAKE) -C $(KERNEL_SRC) M=$(M) clean
+ifneq ($(KLEAF_BUILD),1)
 ifneq (,$(wildcard ../met_drv_secure_v3))
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/../met_drv_secure_v3 clean
 endif
@@ -48,3 +53,4 @@ endif
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_mcupm_api clean
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_ipi_api clean
 	$(MAKE) -C $(KERNEL_SRC) M=$(M)/met_api/met_scmi_api clean
+endif

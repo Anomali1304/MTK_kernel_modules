@@ -1,0 +1,21 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//vendor/mediatek/kernel_modules/met_drv_v3:__pkg__"],
+)
+
+kernel_module(
+    name = "met_vcore_api",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ) + [
+        "//vendor/mediatek/kernel_modules/met_drv_v3:met_shared_srcs",
+    ],
+    outs = ["met_vcore_api.ko"],
+    kernel_build = "//common:rock",
+    deps = ["//vendor/mediatek/kernel_modules/met_drv_v3"],
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)
