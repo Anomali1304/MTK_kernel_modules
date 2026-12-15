@@ -2837,12 +2837,24 @@ static void wlanNetUnregister(struct wireless_dev *prWdev)
 
 }				/* end of wlanNetUnregister() */
 
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+static int wlanDoSiocdevprivate(struct net_device *prDev,
+				struct ifreq *prIfReq,
+				void __user *data, int i4Cmd)
+{
+	return wlanDoIOCTL(prDev, prIfReq, i4Cmd);
+}
+#endif
+
 static const struct net_device_ops wlan_netdev_ops = {
 	.ndo_open = wlanOpen,
 	.ndo_stop = wlanStop,
 	.ndo_set_rx_mode = wlanSetMulticastList,
 	.ndo_get_stats = wlanGetStats,
 	.ndo_do_ioctl = wlanDoIOCTL,
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	.ndo_siocdevprivate = wlanDoSiocdevprivate,
+#endif
 	.ndo_start_xmit = wlanHardStartXmit,
 	.ndo_init = wlanInit,
 	.ndo_uninit = wlanUninit,

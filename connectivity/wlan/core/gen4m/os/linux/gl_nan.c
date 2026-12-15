@@ -153,12 +153,24 @@ nanInit(struct net_device *prDev) {
 /*----------------------------------------------------------------------------*/
 static void
 nanUninit(IN struct net_device *prDev) {}
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+static int nanDoSiocdevprivate(struct net_device *prDev,
+			       struct ifreq *prIfReq,
+			       void __user *data, int i4Cmd)
+{
+	return nanDoIOCTL(prDev, prIfReq, i4Cmd);
+}
+#endif
+
 const struct net_device_ops nan_netdev_ops = {
 	.ndo_open = nanOpen,
 	.ndo_stop = nanStop,
 	.ndo_set_rx_mode = nanSetMulticastList,
 	.ndo_get_stats = nanGetStats,
 	.ndo_do_ioctl = nanDoIOCTL,
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	.ndo_siocdevprivate = nanDoSiocdevprivate,
+#endif
 	.ndo_start_xmit = nanHardStartXmit,
 	.ndo_select_queue = wlanSelectQueue,
 	.ndo_init = nanInit,
