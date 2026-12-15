@@ -1,0 +1,18 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//vendor/mediatek/kernel_modules/connectivity:__subpackages__"],
+)
+
+kernel_module(
+    name = "wmt_drv",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ),
+    outs = ["wmt_drv.ko"],
+    kernel_build = "//common:rock",
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

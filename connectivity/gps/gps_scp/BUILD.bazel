@@ -1,0 +1,12 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+kernel_module(
+    name = "gps_scp",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ),
+    outs = ["gps_scp.ko"],
+    kernel_build = "//common:rock",
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

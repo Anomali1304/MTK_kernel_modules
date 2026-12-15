@@ -1,0 +1,20 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+kernel_module(
+    name = "bt_drv_connac1x",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ) + [
+        "//vendor/mediatek/kernel_modules/connectivity/bt/mt66xx/include:headers",
+        "//vendor/mediatek/kernel_modules/connectivity/common:headers",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra:headers",
+    ],
+    outs = ["bt_drv_connac1x.ko"],
+    kernel_build = "//common:rock",
+    deps = [
+        "//vendor/mediatek/kernel_modules/connectivity/common:wmt_drv",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra",
+    ],
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

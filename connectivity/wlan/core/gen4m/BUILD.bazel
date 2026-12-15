@@ -1,0 +1,21 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+kernel_module(
+    name = "wlan_drv_gen4m_6789",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ) + [
+        "//vendor/mediatek/kernel_modules/connectivity/common:headers",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra:headers",
+        "//vendor/mediatek/kernel_modules/connectivity/wlan/adaptor:headers",
+    ],
+    outs = ["wlan_drv_gen4m_6789.ko"],
+    kernel_build = "//common:rock",
+    deps = [
+        "//vendor/mediatek/kernel_modules/connectivity/common:wmt_drv",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra",
+        "//vendor/mediatek/kernel_modules/connectivity/wlan/adaptor:wmt_chrdev_wifi",
+    ],
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

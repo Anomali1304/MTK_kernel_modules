@@ -1,0 +1,25 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//vendor/mediatek/kernel_modules/connectivity:__subpackages__"],
+)
+
+kernel_module(
+    name = "wmt_chrdev_wifi",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ) + [
+        "//vendor/mediatek/kernel_modules/connectivity/common:headers",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra:headers",
+    ],
+    outs = ["wmt_chrdev_wifi.ko"],
+    kernel_build = "//common:rock",
+    deps = [
+        "//vendor/mediatek/kernel_modules/connectivity/common:wmt_drv",
+        "//vendor/mediatek/kernel_modules/connectivity/conninfra",
+    ],
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

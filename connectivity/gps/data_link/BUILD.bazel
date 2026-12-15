@@ -1,0 +1,11 @@
+filegroup(
+    name = "data_link_srcs",
+    srcs = glob(
+        ["**"],
+        exclude = [
+            "BUILD.bazel",
+            "plat/**",
+        ],
+    ),
+    visibility = ["//vendor/mediatek/kernel_modules/connectivity/gps/data_link:__subpackages__"],
+)

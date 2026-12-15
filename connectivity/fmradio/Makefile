@@ -39,8 +39,12 @@ endif
 all:
 ifdef CFG_FM_CHIP_ID
 	$(info [fm_drv:Makefile] make LD = 1.0)
+ifeq ($(KLEAF_BUILD),1)
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS) CFG_FM_PLAT=$(CFG_FM_PLAT) CFG_BUILD_CONNAC2=$(CFG_BUILD_CONNAC2) CFG_FM_CHIP_ID=$(CFG_FM_CHIP_ID) CFG_FM_CHIP=$(CFG_FM_CHIP) KBUILD_EXTRA_SYMBOLS="$(extra_symbols)"
+else
 	$(call build_kernel_modules,$(CFG_FM_PLAT),$(CFG_BUILD_CONNAC2),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
 	#$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
+endif
 else
 	$(info [fm_drv:Makefile] make LD = 2.0)
 ifneq ($(wildcard $(abspath $(O)/../vendor/mediatek/kernel_modules/connectivity/conninfra/Module.symvers)) ,)
@@ -59,8 +63,12 @@ endif
 modules_install:
 ifdef CFG_FM_CHIP_ID
 	$(info [fm_drv:Makefile] install LD = 1.0)
+ifeq ($(KLEAF_BUILD),1)
+	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+else
 	$(call install_kernel_modules,$(CFG_FM_PLAT),$(CFG_BUILD_CONNAC2),$(CFG_FM_CHIP_ID),$(CFG_FM_CHIP),$(extra_symbols))
 	#$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+endif
 else
 	$(info [fm_drv:Makefile] install LD = 2.0)
 ifneq ($(wildcard $(abspath $(O)/../vendor/mediatek/kernel_modules/connectivity/conninfra/Module.symvers)) ,)

@@ -1,0 +1,17 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+kernel_module(
+    name = "gps_drv_stp",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ) + [
+        "//vendor/mediatek/kernel_modules/connectivity/common:headers",
+    ],
+    outs = ["gps_drv_stp.ko"],
+    kernel_build = "//common:rock",
+    deps = [
+        "//vendor/mediatek/kernel_modules/connectivity/common:wmt_drv",
+    ],
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)
