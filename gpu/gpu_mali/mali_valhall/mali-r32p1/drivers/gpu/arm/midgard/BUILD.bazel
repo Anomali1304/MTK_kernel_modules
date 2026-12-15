@@ -1,0 +1,18 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//vendor/mediatek/kernel_modules/gpu:__subpackages__"],
+)
+
+kernel_module(
+    name = "mali_kbase_mt6789",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ),
+    outs = ["mali_kbase_mt6789.ko"],
+    kernel_build = "//common:rock",
+    visibility = ["//vendor/mediatek/kernel_modules:__subpackages__"],
+)

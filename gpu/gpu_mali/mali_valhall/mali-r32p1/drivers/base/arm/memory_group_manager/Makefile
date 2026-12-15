@@ -1,3 +1,11 @@
+ifeq ($(KERNELRELEASE),)
+all:
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
+modules_install:
+	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+clean:
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) clean
+else
 # SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note
 #
 # (C) COPYRIGHT 2019-2021 ARM Limited. All rights reserved.
@@ -27,4 +35,5 @@ ifeq ($(CONFIG_MALI_MEMORY_GROUP_MANAGER), y)
 #obj-m := memory_group_manager.o
 obj-m += mali_mgm.o
 mali_mgm-y := memory_group_manager.o
+endif
 endif

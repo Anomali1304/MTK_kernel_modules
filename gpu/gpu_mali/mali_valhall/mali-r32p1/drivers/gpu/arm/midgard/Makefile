@@ -1,3 +1,11 @@
+ifeq ($(KERNELRELEASE),)
+all:
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
+modules_install:
+	$(MAKE) M=$(M) -C $(KERNEL_SRC) modules_install
+clean:
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) clean
+else
 # SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note
 #
 # (C) COPYRIGHT 2012-2021 ARM Limited. All rights reserved.
@@ -20,7 +28,7 @@
 
 ifeq ($(BUILD_RULE),OOT)
 
-	ifeq ($(MTK_PLATFORM_VERSION),mt6789)
+    ifeq ($(MTK_PLATFORM_VERSION),mt6789)
     MTK_GPU_VERSION := $(LOCAL_MTK_GPU_VERSION)
     MTK_PLATFORM := $(MTK_PLATFORM_VERSION)
     CONFIG_MALI_REAL_HW := y
@@ -397,4 +405,5 @@ ifeq ($(KBUILD_EXTMOD),)
 else
 # out-of-tree
     include $(INCLUDE_SUBDIR)
+endif
 endif
